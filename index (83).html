@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BCT-codering leefstijlcoaching</title>
+<style>
+:root{
+  --bg:#f6f5f2; --paper:#ffffff; --ink:#1d2329; --muted:#5f6b76; --line:#e2e0da; --soft:#efeee9;
+  --mot:#b4610f; --mot-bg:#fdf3e7;
+  --prep:#0f766e; --prep-bg:#e8f5f3;
+  --eval:#6d3fb5; --eval-bg:#f2ecfb;
+  --sess:#1d4ed8; --sess-bg:#eaf0fd; --accent:var(--prep); --accent-bg:var(--prep-bg);
+  --t0:#E24B4A; --t1:#EF9F27; --t2:#639922;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1400px;margin:0 auto;padding:0 20px}
+
+/* header */
+header.top{background:var(--ink);color:#fff}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}
+header.top h1{font-size:18px;margin:0;font-weight:650;letter-spacing:.2px}
+header.top .sub{font-size:12px;color:#b9c2ca;margin-top:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--paper);padding:7px 12px;border-radius:7px;cursor:pointer;font-size:13px;font-weight:550;white-space:nowrap}
+.btn:hover{border-color:#bdbab2}
+header.top .btn{background:#2c343c;border-color:#3d464f;color:#fff}
+header.top .btn:hover{background:#38414a}
+header.top .btn.primary{background:#fff;color:var(--ink);border-color:#fff}
+.save-state{font-size:12px;color:#9fb0bd;align-self:center;margin-right:4px}
+
+/* meta */
+.meta{background:var(--paper);border-bottom:1px solid var(--line)}
+.meta .wrap{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 14px;padding-top:12px;padding-bottom:12px}
+.meta label{display:flex;flex-direction:column;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);gap:3px}
+.meta input{border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:14px;text-transform:none;letter-spacing:0;font-weight:400;color:var(--ink);background:#fff}
+.meta input:focus,.note:focus,.search input:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+
+/* tabs */
+nav.tabs{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:4px;padding-top:10px;align-items:flex-end;flex-wrap:wrap}
+.tab{border:1px solid transparent;border-bottom:none;background:transparent;padding:10px 16px 11px;border-radius:9px 9px 0 0;cursor:pointer;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:8px;font-size:14px;position:relative;top:1px}
+.tab:hover{color:var(--ink)}
+.tab .dot{width:9px;height:9px;border-radius:50%}
+.tab .count{font-size:11px;background:var(--soft);border-radius:10px;padding:1px 7px;color:var(--muted);font-weight:600}
+.tab.active{background:var(--paper);border-color:var(--line);color:var(--ink)}
+.tab.active .count{background:var(--accent-bg);color:var(--accent)}
+.tab[data-tab=mot] .dot{background:var(--mot)}
+.tab[data-tab=prep] .dot{background:var(--prep)}
+.tab[data-tab=eval] .dot{background:var(--eval)}
+.tab[data-tab=sum] .dot{background:var(--ink)}
+.tab[data-tab=sess] .dot{background:var(--sess)}
+
+/* toolbar */
+.toolbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 0 10px}
+.search{position:relative;flex:1;min-width:220px;max-width:380px}
+.search input{width:100%;border:1px solid var(--line);border-radius:7px;padding:7px 10px 7px 30px;background:#fff}
+.search svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.chk-inline{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer;user-select:none}
+.legend{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);margin-left:auto;flex-wrap:wrap}
+.legend b{color:var(--ink);font-weight:600}
+.legend .lg{display:flex;align-items:center;gap:5px}
+.legend .sw{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;font-weight:700;font-size:11px;color:#fff}
+
+/* tab title */
+.tab-title{font-size:20px;margin:2px 0 12px;font-weight:700;color:var(--accent)}
+.tab-intro{border-left:4px solid var(--accent);background:var(--paper);padding:10px 14px;border-radius:0 8px 8px 0;margin-bottom:14px;color:var(--muted);font-size:13px}
+.tab-intro strong{color:var(--ink)}
+
+/* table */
+.grid{background:var(--paper);border:1px solid var(--line);border-radius:10px;margin-bottom:28px}
+.grid>:last-child{border-radius:0 0 10px 10px}
+.grid-head,.set-row{display:grid;grid-template-columns:minmax(250px,1.05fr) minmax(360px,1.6fr) minmax(220px,1fr)}
+.grid-head{background:var(--soft);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);position:sticky;top:var(--navh,53px);z-index:5;border-bottom:1px solid var(--line);border-radius:10px 10px 0 0}
+.grid-head>div{padding:9px 14px}
+.group-title{background:var(--accent-bg);color:var(--accent);padding:8px 14px;font-weight:700;font-size:13px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:baseline}
+.group-title span{font-weight:400;color:var(--muted);font-size:12px}
+.grid .group-title:first-of-type{border-top:none}
+.set-row{border-top:1px solid var(--line);transition:background .15s}
+.set-row>div{padding:12px 14px}
+.set-row.on{background:linear-gradient(90deg,var(--accent-bg),#fff 60%)}
+.set-row.hidden{display:none}
+.c1{border-right:1px solid var(--line)}
+.c2{border-right:1px solid var(--line)}
+.set-name{font-weight:650;font-size:15px;display:flex;gap:8px;align-items:baseline}
+.set-name .num{display:inline-grid;place-items:center;min-width:26px;height:22px;padding:0 6px;border-radius:6px;background:var(--soft);color:var(--muted);font-size:12px;font-weight:700}
+.set-row.on .set-name .num{background:var(--accent);color:#fff}
+.orig{font-size:12px;color:var(--muted);margin:3px 0 10px 34px}
+.set-score{margin:10px 0 0 34px;display:flex;flex-direction:column;gap:7px;padding:9px 10px;border:1px dashed #d4d1c9;border-radius:8px;background:#fcfcfa}
+.set-score .lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+.row-line{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.note{width:100%;border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:12.5px;resize:vertical;min-height:30px;background:#fff}
+.purpose{color:#38434d;font-size:13.5px}
+.grid-head.dim-grid,.set-row.dim-grid{grid-template-columns:minmax(260px,1.2fr) 200px minmax(260px,1.6fr)}
+.dim-desc{color:var(--muted);font-size:13px;margin-top:4px}
+.seg-lg button{width:40px;height:32px;font-size:14px}
+
+/* checkbox */
+.cb{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.cb input{appearance:none;-webkit-appearance:none;width:18px;height:18px;border:1.5px solid #a9a59b;border-radius:4px;margin:0;display:grid;place-items:center;cursor:pointer;background:#fff;flex:none}
+.cb input:checked{background:var(--accent);border-color:var(--accent)}
+.cb input:checked::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.cb input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* theory segmented */
+.theory{display:inline-flex;align-items:center;gap:6px;flex:none}
+.theory .tl{font-size:11px;color:var(--muted);font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+.seg button{border:none;background:transparent;width:27px;height:24px;cursor:pointer;font-weight:700;font-size:12px;color:var(--muted);border-left:1px solid var(--line)}
+.seg button:first-child{border-left:none}
+.seg button:hover{background:var(--soft)}
+.seg button[aria-pressed=true][data-v="0"]{background:var(--t0);color:#fff}
+.seg button[aria-pressed=true][data-v="1"]{background:var(--t1);color:#fff}
+.seg button[aria-pressed=true][data-v="2"]{background:var(--t2);color:#fff}
+.theory.dim{opacity:.45}
+
+/* bct list */
+.bct{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 8px;border-radius:7px;margin:0 -8px}
+.bct:hover{background:#f7f6f2}
+.bct.on{background:var(--accent-bg)}
+.bct .code{font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);min-width:38px;display:inline-block}
+.bct .name{color:var(--ink);background:none;border:none;padding:0;cursor:pointer;text-align:left;border-bottom:1px dotted #a9a59b}
+.bct .name:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.modal-bg{position:fixed;inset:0;background:rgba(20,24,28,.45);display:none;align-items:center;justify-content:center;z-index:60;padding:20px}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:12px;max-width:640px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.modal-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 20px 10px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}
+.modal-h .mc{font-weight:700;color:var(--accent);font-size:13px}
+.modal-h h3{margin:2px 0 0;font-size:18px}
+.modal-x{border:none;background:var(--soft);width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:18px;line-height:1;flex:none}
+.modal-b{padding:12px 20px 18px}
+.modal-b h4{margin:12px 0 3px;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.modal-b p{margin:0;font-size:14px;line-height:1.55}
+.modal-b .src{margin-top:14px;font-size:11.5px;color:var(--muted)}
+.modal-sets{margin-top:12px;font-size:12.5px;color:var(--muted)}
+.bct.match{box-shadow:inset 0 0 0 2px #f2c94c}
+.multi{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px}
+
+/* summary */
+.sum-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:6px 0 18px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px}
+.card .k{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700}
+.card .v{font-size:26px;font-weight:700;margin-top:4px}
+.card .s{font-size:12px;color:var(--muted)}
+table.sum{width:100%;border-collapse:collapse;background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:24px;font-size:13px}
+table.sum th{background:var(--soft);text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);padding:8px 10px}
+table.sum td{border-top:1px solid var(--line);padding:7px 10px;vertical-align:top}
+table.sum tr.setlvl td{background:#fafaf7;font-weight:600}
+table.sum tr.sec td{font-weight:700;font-size:14px;padding:10px 12px;border-top:2px solid var(--line)}
+table.sum .sec-n{float:right;font-weight:500;font-size:12px;color:var(--muted)}
+table.sum .sec-empty{color:var(--muted);font-style:italic}
+.tbadge{display:inline-grid;place-items:center;width:22px;height:20px;border-radius:5px;color:#fff;font-weight:700;font-size:11px}
+.tb0{background:var(--t0)}.tb1{background:var(--t1)}.tb2{background:var(--t2)}.tbn{background:#d6d3cc;color:#6b6b6b}
+.empty{padding:30px;text-align:center;color:var(--muted);background:var(--paper);border:1px dashed var(--line);border-radius:10px}
+.help{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin-bottom:26px;font-size:13px;color:#38434d}
+.help h3{margin:0 0 6px;font-size:14px;color:var(--ink)}
+.help ol{margin:6px 0 0;padding-left:20px}
+.help li{margin:3px 0}
+footer{color:var(--muted);font-size:12px;padding:10px 0 30px}
+
+.fig-card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px 10px;margin-bottom:22px}
+.fig-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.fig-top h3{margin:0;font-size:15px}
+.fig-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin:6px 0 4px}
+.fig-legend span{display:flex;align-items:center;gap:5px}
+.fig-legend i{display:inline-block;width:11px;height:11px;border-radius:2px}
+.fig-svg svg{width:100%;height:auto;display:block}
+#report .fig-svg{margin:4pt 0 8pt;break-inside:avoid}
+#report .fig-legend{font-size:8.5pt;color:#444}
+#report{display:none}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+
+@media (max-width:1000px){
+  .meta .wrap{grid-template-columns:repeat(2,1fr)}
+  .grid-head{display:none}
+  .set-row{grid-template-columns:1fr}
+  .c1,.c2{border-right:none;border-bottom:1px solid var(--soft)}
+  .sum-cards{grid-template-columns:repeat(2,1fr)}
+  .legend{margin-left:0}
+}
+
+/* print = PDF-rapport */
+@media print{
+  @page{size:A4;margin:14mm 12mm}
+  body{background:#fff;font-size:10.5pt}
+  .app,.toast{display:none!important}
+  #report{display:block}
+  #report h1{font-size:16pt;margin:0 0 2pt}
+  #report .rsub{color:#555;font-size:9pt;margin-bottom:10pt}
+  #report table.meta-t{border-collapse:collapse;margin-bottom:12pt;font-size:9.5pt}
+  #report table.meta-t td{padding:2pt 10pt 2pt 0}
+  #report table.meta-t td:first-child{color:#555}
+  #report h2{font-size:12.5pt;margin:14pt 0 5pt;padding-bottom:3pt;border-bottom:1.5pt solid #222;break-after:avoid}
+  #report table.r{width:100%;border-collapse:collapse;font-size:9pt}
+  #report table.r th{text-align:left;border-bottom:1pt solid #888;padding:3pt 4pt;font-size:8pt;text-transform:uppercase;color:#444}
+  #report table.r td{border-bottom:.5pt solid #ccc;padding:3pt 4pt;vertical-align:top}
+  #report tr{break-inside:avoid}
+  #report tr.setlvl td{background:#f1f1f1;font-weight:600}
+  #report .muted{color:#777}
+  #report .legend-p{font-size:8.5pt;color:#444;margin-top:12pt}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>Codering van coachtechnieken: BCT-sets &amp; BCTTv1</h1>
+      <div class="sub">Scoringsinstrument voor audio-opnames van leefstijlcoachsessies, met aanwezigheid en theoretisch gehalte (0–2)</div>
+    </div>
+    <div class="actions">
+      <span class="save-state" id="saveState">Automatisch opgeslagen</span>
+      <button class="btn primary" id="btnPdf" title="Opent het afdrukvenster: kies 'Opslaan als PDF'">⬇ PDF</button>
+      <button class="btn" id="btnCsv">⬇ CSV</button>
+      <button class="btn" id="btnJson">⬇ JSON</button>
+      <button class="btn" id="btnImport">⬆ JSON laden</button>
+      <button class="btn" id="btnReset">Nieuwe sessie</button>
+      <input type="file" id="fileIn" accept=".json,application/json" hidden>
+    </div>
+  </div>
+</header>
+
+<section class="meta">
+  <div class="wrap">
+    <label>Sessie-ID<input data-meta="session" placeholder="bv. C03-S2"></label>
+    <label>Codeur<input data-meta="coder" placeholder="naam/initialen"></label>
+    <label>Coach<input data-meta="coach" placeholder="code coach"></label>
+    <label>Cliënt<input data-meta="client" placeholder="code cliënt"></label>
+    <label>Datum codering<input type="date" data-meta="date"></label>
+    <label>Audiobestand<input data-meta="audio" placeholder="bestandsnaam"></label>
+  </div>
+</section>
+
+<nav class="tabs">
+  <div class="wrap" id="tabBar"></div>
+</nav>
+
+<main class="wrap">
+  <div class="toolbar" id="toolbar">
+    <div class="search">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" placeholder="Zoek BCT-code of term, bv. 1.4 of monitor…" autocomplete="off">
+    </div>
+    <label class="chk-inline cb"><input type="checkbox" id="onlyScored"> Alleen gescoorde sets tonen</label>
+    <div class="legend">
+      <b>Theorie:</b>
+      <span class="lg"><span class="sw" style="background:var(--t0)">0</span>in strijd met theorie</span>
+      <span class="lg"><span class="sw" style="background:var(--t1)">1</span>neutraal / impliciet</span>
+      <span class="lg"><span class="sw" style="background:var(--t2)">2</span>expliciet theorie-consistent</span>
+    </div>
+  </div>
+  <div id="view"></div>
+  <footer>Gebaseerd op <em>Coding lifestyle coaching techniques</em> (concept nov. 2026; Dijkstra, Achterbosch &amp; Cramer, RUG) en de BCT Taxonomy v1 (Michie et al., 2013). Gegevens worden alleen lokaal in deze browser bewaard; exporteer per sessie.</footer>
+</main>
+</div>
+
+<div id="report"></div>
+<div class="toast" id="toast"></div>
+<div class="modal-bg" id="modalBg"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="modal-h"><div><div class="mc" id="mCode"></div><h3 id="mTitle"></h3></div><button class="modal-x" data-close aria-label="Sluiten">×</button></div>
+  <div class="modal-b" id="mBody"></div>
+</div></div>
+
+<script>
+/* ---------- BCTTv1 labels ---------- */
+const BCT = {
+"1.1":"Goal setting (behavior)","1.2":"Problem solving","1.3":"Goal setting (outcome)","1.4":"Action planning","1.5":"Review behavior goal(s)","1.6":"Discrepancy between current behavior and goal","1.7":"Review outcome goal(s)","1.8":"Behavioral contract","1.9":"Commitment",
+"2.1":"Monitoring of behavior by others without feedback","2.2":"Feedback on behavior","2.3":"Self-monitoring of behavior","2.4":"Self-monitoring of outcome(s) of behavior","2.5":"Monitoring of outcome(s) of behavior without feedback","2.6":"Biofeedback","2.7":"Feedback on outcome(s) of behavior",
+"3.1":"Social support (unspecified)","3.2":"Social support (practical)","3.3":"Social support (emotional)",
+"4.1":"Instruction on how to perform the behavior","4.2":"Information about antecedents","4.3":"Re-attribution","4.4":"Behavioral experiments",
+"5.1":"Information about health consequences","5.2":"Salience of consequences","5.3":"Information about social and environmental consequences","5.4":"Monitoring of emotional consequences","5.5":"Anticipated regret","5.6":"Information about emotional consequences",
+"6.1":"Demonstration of the behavior","6.2":"Social comparison","6.3":"Information about others' approval",
+"7.1":"Prompts/cues","7.2":"Cue signalling reward","7.3":"Reduce prompts/cues","7.4":"Remove access to the reward","7.5":"Remove aversive stimulus","7.6":"Satiation","7.7":"Exposure","7.8":"Associative learning",
+"8.1":"Behavioral practice/rehearsal","8.2":"Behavior substitution","8.3":"Habit formation","8.4":"Habit reversal","8.5":"Overcorrection","8.6":"Generalisation of target behavior","8.7":"Graded tasks",
+"9.1":"Credible source","9.2":"Pros and cons","9.3":"Comparative imagining of future outcomes",
+"10.1":"Material incentive (behavior)","10.2":"Material reward (behavior)","10.3":"Non-specific reward","10.4":"Social reward","10.5":"Social incentive","10.6":"Non-specific incentive","10.7":"Self-incentive","10.8":"Incentive (outcome)","10.9":"Self-reward","10.10":"Reward (outcome)","10.11":"Future punishment",
+"11.1":"Pharmacological support","11.2":"Reduce negative emotions","11.3":"Conserving mental resources","11.4":"Paradoxical instructions",
+"12.1":"Restructuring the physical environment","12.2":"Restructuring the social environment","12.3":"Avoidance/reducing exposure to cues for the behavior","12.4":"Distraction","12.5":"Adding objects to the environment","12.6":"Body changes",
+"13.1":"Identification of self as role model","13.2":"Framing/reframing","13.3":"Incompatible beliefs","13.4":"Valued self-identity","13.5":"Identity associated with changed behavior",
+"14.1":"Behavior cost","14.2":"Punishment","14.3":"Remove reward","14.4":"Reward approximation","14.5":"Rewarding completion","14.6":"Situation-specific reward","14.7":"Reward incompatible behavior","14.8":"Reward alternative behavior","14.9":"Reduce reward frequency","14.10":"Remove punishment",
+"15.1":"Verbal persuasion about capability","15.2":"Mental rehearsal of successful performance","15.3":"Focus on past success","15.4":"Self-talk",
+"16.1":"Imaginary punishment","16.2":"Imaginary reward","16.3":"Vicarious consequences"
+};
+
+const DEFS = {"1.1": {"label": "Goal setting (behavior)", "def": "Set or agree on a goal defined in terms of the behavior to be achieved", "note": "only code goal-setting if there is sufficient evidence that goal set as part of intervention; if goal unspecified or a behavioral outcome, code 1.3, Goal setting (outcome); if the goal defines a specific context, frequency, duration or intensity for the behavior, also code 1.4, Action planning", "ex": "Agree on a daily walking goal (e.g. 3 miles) with the person and reach agreement about the goal Set the goal of eating 5 pieces of fruit per day as specified in public health guidelines"}, "1.2": {"label": "Problem solving", "def": "Analyse, or prompt the person to analyse, factors influencing the behavior and generate or select strategies that include overcoming barriers and/or increasing facilitators (includes ‘Relapse Prevention’ and ‘Coping Planning’)", "note": "barrier identification without solutions is not sufficient. If the BCT does not include analysing the behavioral problem, consider 12.3, Avoidance/changing exposure to cues for the behavior, 12.1, Restructuring the physical environment, 12.2, Restructuring the social environment, or 11.2, Reduce negative emotions", "ex": "Identify specific triggers (e.g. being in a pub, feeling anxious) that generate the urge/want/need to drink and develop strategies for avoiding environmental triggers or for managing negative emotions, such as anxiety, that motivate drinking Prompt the patient to identify barriers preventing them from starting a new exercise regime e.g., lack of motivation, and discuss ways in which they could help overcome them e.g., going to the gym with a buddy"}, "1.3": {"label": "Goal setting (outcome)", "def": "Set or agree on a goal defined in terms of a positive outcome of wanted behavior", "note": "only code guidelines if set as a goal in an intervention context; if goal is a behavior, code 1.1, Goal setting (behavior); if goal unspecified code 1.3, Goal setting (outcome)", "ex": "Set a weight loss goal (e.g. 0.5 kilogram over one week) as an outcome of changed eating patterns"}, "1.4": {"label": "Action planning", "def": "Prompt detailed planning of performance of the behavior (must include at least one of context, frequency, duration and intensity). Context may be environmental (physical or social) or internal (physical, emotional or cognitive) (includes ‘Implementation Intentions’)", "note": "evidence of action planning does not necessarily imply goal setting, only code latter if sufficient evidence", "ex": "Encourage a plan to carry condoms when going out socially at weekends Prompt planning the performance of a particular physical activity (e.g. running) at a particular time (e.g. before work) on certain days of the week"}, "1.5": {"label": "Review behavior goal(s)", "def": "Review behavior goal(s) jointly with the person and consider modifying goal(s) or behavior change strategy in light of achievement. This may lead to re-setting the same goal, a small change in that goal or setting a new goal instead of (or in addition to) the first, or no change", "note": "if goal specified in terms of behavior, code 1.5, Review behavior goal(s), if goal unspecified, code 1.7, Review outcome goal(s); if discrepancy created consider also 1.6, Discrepancy between current behavior and goal", "ex": "Examine how well a person’s performance corresponds to agreed goals e.g. whether they consumed less than one unit of alcohol per day, and consider modifying future behavioral goals accordingly e.g. by increasing or decreasing alcohol target or changing type of alcohol consumed"}, "1.6": {"label": "Discrepancy between current behavior and goal", "def": "Draw attention to discrepancies between a person’s current behavior (in terms of the form, frequency, duration, or intensity of that behavior) and the person’s previously set outcome goals, behavioral goals or action plans (goes beyond self-monitoring of behavior)", "note": "if discomfort is created only code 13.3, Incompatible beliefs and not 1.6, Discrepancy between current behavior and goal; if goals are modified, also code 1.5, Review behavior goal(s) and/or 1.7, Review outcome goal(s); if feedback is provided, also code 2.2, Feedback on behaviour", "ex": "Point out that the recorded exercise fell short of the goal set"}, "1.7": {"label": "Review outcome goal(s)", "def": "Review outcome goal(s) jointly with the person and consider modifying goal(s) in light of achievement. This may lead to re-setting the same goal, a small change in that goal or setting a new goal instead of, or in addition to the first", "note": "if goal specified in terms of behavior, code 1.5, Review behavior goal(s), if goal unspecified, code 1.7, Review outcome goal(s); if discrepancy created consider also 1.6, Discrepancy between current behavior and goal", "ex": "Examine how much weight has been lost and consider modifying outcome goal(s) accordingly e.g., by increasing or decreasing subsequent weight loss targets"}, "1.8": {"label": "Behavioral contract", "def": "Create a written specification of the behavior to be performed, agreed on by the person, and witnessed by another", "note": "also code 1.1, Goal setting (behavior)", "ex": "Sign a contract with the person e.g. specifying that they will not drink alcohol for one week"}, "1.9": {"label": "Commitment", "def": "Ask the person to affirm or reaffirm statements indicating commitment to change the behavior", "note": "if defined in terms of the behavior to be achieved also code 1.1, Goal setting (behavior)", "ex": "Ask the person to use an “I will” statement to affirm or reaffirm a strong commitment (i.e. using the words “strongly”, “committed” or “high priority”) to start, continue or restart the attempt to take medication as prescribed"}, "2.1": {"label": "Monitoring of behavior by others without feedback", "def": "Observe or record behavior with the person’s knowledge as part of a behavior change strategy", "note": "if monitoring is part of a data collection procedure rather than a strategy aimed at changing behavior, do not code; if feedback given, code only 2.2, Feedback on behavior, and not 2.1, Monitoring of behavior by others without feedback; if monitoring outcome(s) code 2.5, Monitoring outcome(s) of behavior by others without feedback; if self-monitoring behavior, code 2.3, Self-monitoring of behaviour", "ex": "Watch hand washing behaviors among health care staff and make notes on context, frequency and technique used"}, "2.2": {"label": "Feedback on behavior", "def": "Monitor and provide informative or evaluative feedback on performance of the behavior (e.g. form, frequency, duration, intensity)", "note": "if Biofeedback, code only 2.6, Biofeedback and not 2.2, Feedback on behavior; if feedback is on outcome(s) of behavior, code 2.7, Feedback on outcome(s) of behavior; if there is no clear evidence that feedback was given, code 2.1, Monitoring of behavior by others without feedback; if feedback on behaviour is evaluative e.g. praise, also code 10.4, Social reward", "ex": "Inform the person of how many steps they walked each day (as recorded on a pedometer) or how many calories they ate each day (based on a food consumption questionnaire)."}, "2.3": {"label": "Self-monitoring of behavior", "def": "Establish a method for the person to monitor and record their behavior(s) as part of a behavior change strategy", "note": "if monitoring is part of a data collection procedure rather than a strategy aimed at changing behavior, do not code; if monitoring of outcome of behavior, code 2.4, Self-monitoring of outcome(s) of behavior; if monitoring is by someone else (without feedback), code 2.1, Monitoring of behavior by others without feedback", "ex": "Ask the person to record daily, in a diary, whether they have brushed their teeth for at least two minutes before going to bed Give patient a pedometer and a form for recording daily total number of steps"}, "2.4": {"label": "Self-monitoring of outcome(s) of behavior", "def": "Establish a method for the person to monitor and record the outcome(s) of their behavior as part of a behavior change strategy", "note": "if monitoring is part of a data collection procedure rather than a strategy aimed at changing behavior, do not code ; if monitoring behavior, code 2.3, Self-monitoring of behavior; if monitoring is by someone else (without feedback), code 2.5, Monitoring outcome(s) of behavior by others without feedback", "ex": "Ask the person to weigh themselves at the end of each day, over a two week period, and record their daily weight on a graph to increase exercise behaviors"}, "2.5": {"label": "Monitoring outcome(s) of behavior by others without feedback", "def": "Observe or record outcomes of behavior with the person’s knowledge as part of a behavior change strategy", "note": "if monitoring is part of a data collection procedure rather than a strategy aimed at changing behavior, do not code; if feedback given, code only 2.7, Feedback on outcome(s) of behavior; if monitoring behavior code 2.1, Monitoring of behavior by others without feedback; if self-monitoring outcome(s), code 2.4, Self-monitoring of outcome(s) of behavior", "ex": "Record blood pressure, blood glucose, weight loss, or physical fitness"}, "2.6": {"label": "Biofeedback", "def": "Provide feedback about the body (e.g. physiological or biochemical state) using an external monitoring device as part of a behavior change strategy", "note": "if Biofeedback, code only 2.6, Biofeedback and not 2.2, Feedback on behavior or 2.7, Feedback on outcome(s) of behaviour", "ex": "Inform the person of their blood pressure reading to improve adoption of health behaviors"}, "2.7": {"label": "Feedback on outcome(s) of behavior", "def": "Monitor and provide feedback on the outcome of performance of the behavior", "note": "if Biofeedback, code only 2.6, Biofeedback and not 2.7, Feedback on outcome(s) of behavior; if feedback is on behavior code 2.2, Feedback on behavior; if there is no clear evidence that feedback was given code 2.5, Monitoring outcome(s) of behavior by others without feedback; if feedback on behaviour is evaluative e.g. praise, also code 10.4, Social reward", "ex": "Inform the person of how much weight they have lost following the implementation of a new exercise regime"}, "3.1": {"label": "Social support (unspecified)", "def": "Advise on, arrange or provide social support (e.g. from friends, relatives, colleagues,’ buddies’ or staff) or non-contingent praise or reward for performance of the behavior. It includes encouragement and counselling, but only when it is directed at the behavior", "note": "attending a group class and/or mention of ‘follow-up’ does not necessarily apply this BCT, support must be explicitly mentioned; if practical, code 3.2, Social support (practical); if emotional, code 3.3, Social support (emotional) (includes ‘Motivational interviewing’ and ‘Cognitive Behavioral Therapy’)", "ex": "Advise the person to call a ‘buddy’ when they experience an urge to smoke Arrange for a housemate to encourage continuation with the behavior change programme Give information about a self-help group that offers support for the behaviour Back to index page"}, "3.2": {"label": "Social support (practical)", "def": "Advise on, arrange, or provide practical help (e.g. from friends, relatives, colleagues, ‘buddies’ or staff) for performance of the behavior", "note": "if emotional, code 3.3, Social support (emotional); if general or unspecified, code 3.1, Social support (unspecified) If only restructuring the physical environment or adding objects to the environment, code 12.1, Restructuring the physical environment or 12.5, Adding objects to the environment; attending a group or class and/or mention of ‘follow-up’ does not necessarily apply this BCT, support must be explicitly mentioned.", "ex": "Ask the partner of the patient to put their tablet on the breakfast tray so that the patient remembers to take it"}, "3.3": {"label": "Social support (emotional)", "def": "Advise on, arrange, or provide emotional social support (e.g. from friends, relatives, colleagues, ‘buddies’ or staff) for performance of the behavior", "note": "if practical, code 3.2, Social support (practical); if unspecified, code 3.1, Social support (unspecified)", "ex": "Ask the patient to take a partner or friend with them to their colonoscopy appointment"}, "4.1": {"label": "Instruction on how to perform a behavior", "def": "Advise or agree on how to perform the behavior (includes ‘Skills training’)", "note": "when the person attends classes such as exercise or cookery, code 4.1, Instruction on how to perform the behavior, 8.1, Behavioral practice/rehearsal and 6.1, Demonstration of the behavior", "ex": "Advise the person how to put a condom on a model of a penis correctly"}, "4.2": {"label": "Information about antecedents", "def": "Provide information about antecedents (e.g. social and environmental situations and events, emotions, cognitions) that reliably predict performance of the behaviour", "note": "", "ex": "Advise to keep a record of snacking and of situations or events occurring prior to snacking"}, "4.3": {"label": "Re-attribution", "def": "Elicit perceived causes of behavior and suggest alternative explanations (e.g. external or internal and stable or unstable)", "note": "", "ex": "If the person attributes their over-eating to the frequent presence of delicious food, suggest that the ‘real’ cause may be the person’s inattention to bodily signals of hunger and satiety"}, "4.4": {"label": "Behavioral experiments", "def": "Advise on how to identify and test hypotheses about the behavior, its causes and consequences, by collecting and interpreting data", "note": "", "ex": "Ask a family physician to give evidence-based advice rather than prescribe antibiotics and to note whether the patients are grateful or annoyed"}, "5.1": {"label": "Information about health consequences", "def": "Provide information (e.g. written, verbal, visual) about health consequences of performing the behavior", "note": "consequences can be for any target, not just the recipient(s) of the intervention; emphasising importance of consequences is not sufficient; if information about emotional consequences, code 5.6, Information about emotional consequences; if about social, environmental or unspecified consequences code 5.3, Information about social and environmental consequences", "ex": "Explain that not finishing a course of antibiotics can increase susceptibility to future infection Present the likelihood of contracting a sexually transmitted infection following unprotected sexual behavior"}, "5.2": {"label": "Salience of consequences", "def": "Use methods specifically designed to emphasise the consequences of performing the behaviour with the aim of making them more memorable (goes beyond informing about consequences)", "note": "if information about consequences, also code 5.1, Information about health consequences, 5.6, Information about emotional consequences or 5.3, Information about social and environmental consequences", "ex": "Produce cigarette packets showing pictures of health consequences e.g. diseased lungs, to highlight the dangers of continuing to smoke"}, "5.3": {"label": "Information about social and environmental consequences", "def": "Provide information (e.g. written, verbal, visual) about social and environmental consequences of performing the behavior", "note": "consequences can be for any target, not just the recipient(s) of the intervention; if information about health or consequences, code 5.1, Information about health consequences; if about emotional consequences, code 5.6, Information about emotional consequences; if unspecified, code 5.3, Information about social and environmental consequences", "ex": "Tell family physician about financial remuneration for conducting health screening Inform a smoker that the majority of people disapprove of smoking in public places"}, "5.4": {"label": "Monitoring of emotional consequences", "def": "Prompt assessment of feelings after attempts at performing the behavior", "note": "", "ex": "Agree that the person will record how they feel after taking their daily walk"}, "5.5": {"label": "Anticipated regret", "def": "Induce or raise awareness of expectations of future regret about performance of the unwanted behavior", "note": "not including 5.6, Information about emotional consequences; if suggests adoption of a perspective or new perspective in order to change cognitions also code 13.2, Framing/reframing", "ex": "Ask the person to assess the degree of regret they will feel if they do not quit smoking"}, "5.6": {"label": "Information about emotional consequences", "def": "Provide information (e.g. written, verbal, visual) about emotional consequences of performing the behavior", "note": "consequences can be related to emotional health disorders (e.g. depression, anxiety) and/or states of mind (e.g. low mood, stress); not including 5.5, Anticipated regret; consequences can be for any target, not just the recipient(s) of the intervention; if information about health consequences code 5.1, Information about health consequences; if about social, environmental or unspecified code 5.3, Information about social and environmental consequences", "ex": "Explain that quitting smoking increases happiness and life satisfaction"}, "6.1": {"label": "Demonstration of the behavior", "def": "Provide an observable sample of the performance of the behaviour, directly in person or indirectly e.g. via film, pictures, for the person to aspire to or imitate (includes ‘Modelling’).", "note": "if advised to practice, also code, 8.1, Behavioural practice and rehearsal; If provided with instructions on how to perform, also code 4.1, Instruction on how to perform the behaviour", "ex": "Demonstrate to nurses how to raise the issue of excessive drinking with patients via a role-play exercise"}, "6.2": {"label": "Social comparison", "def": "Draw attention to others’ performance to allow comparison with the person’s own performance", "note": "being in a group setting does not necessarily mean that social comparison is actually taking place", "ex": "Show the doctor the proportion of patients who were prescribed antibiotics for a common cold by other doctors and compare with their own data"}, "6.3": {"label": "Information about others’ approval", "def": "Provide information about what other people think about the behavior. The information clarifies whether others will like, approve or disapprove of what the person is doing or will do", "note": "", "ex": "Tell the staff at the hospital ward that staff at all other wards approve of washing their hands according to the guidelines"}, "7.1": {"label": "Prompts/cues", "def": "Introduce or define environmental or social stimulus with the purpose of prompting or cueing the behavior. The prompt or cue would normally occur at the time or place of performance", "note": "when a stimulus is linked to a specific action in an if-then plan including one or more of frequency, duration or intensity also code 1.4, Action planning.", "ex": "Put a sticker on the bathroom mirror to remind people to brush their teeth"}, "7.2": {"label": "Cue signalling reward", "def": "Identify an environmental stimulus that reliably predicts that reward will follow the behavior (includes ‘Discriminative cue’)", "note": "", "ex": "Advise that a fee will be paid to dentists for a particular dental treatment of 6-8 year old, but not older, children to encourage delivery of that treatment (the 6-8 year old children are the environmental stimulus)"}, "7.3": {"label": "Reduce prompts/cues", "def": "Withdraw gradually prompts to perform the behavior (includes ‘Fading’)", "note": "", "ex": "Reduce gradually the number of reminders used to take medication"}, "7.4": {"label": "Remove access to the reward", "def": "Advise or arrange for the person to be separated from situations in which unwanted behavior can be rewarded in order to reduce the behavior (includes ‘Time out’)", "note": "", "ex": "Arrange for cupboard containing high calorie snacks to be locked for a specified period to reduce the consumption of sugary foods in between meals"}, "7.5": {"label": "Remove aversive stimulus", "def": "Advise or arrange for the removal of an aversive stimulus to facilitate behavior change (includes ‘Escape learning’)", "note": "", "ex": "Arrange for a gym-buddy to stop nagging the person to do more exercise in order to increase the desired exercise behaviour"}, "7.6": {"label": "Satiation", "def": "Advise or arrange repeated exposure to a stimulus that reduces or extinguishes a drive for the unwanted behavior", "note": "", "ex": "Arrange for the person to eat large quantities of chocolate, in order to reduce the person’s appetite for sweet foods"}, "7.7": {"label": "Exposure", "def": "Provide systematic confrontation with a feared stimulus to reduce the response to a later encounter", "note": "", "ex": "Agree a schedule by which the person who is frightened of surgery will visit the hospital where they are scheduled to have surgery"}, "7.8": {"label": "Associative learning", "def": "Present a neutral stimulus jointly with a stimulus that already elicits the behavior repeatedly until the neutral stimulus elicits that behavior (includes ‘Classical/Pavlovian Conditioning’)", "note": "when a BCT involves reward or punishment, code one or more of: 10.2, Material reward (behavior); 10.3, Non-specific reward; 10.4, Social reward, 10.9, Self-reward; 10.10, Reward (outcome)", "ex": "Present repeatedly fatty foods with a disliked sauce to discourage the consumption of fatty foods"}, "8.1": {"label": "Behavioral practice/ rehearsal", "def": "Prompt practice or rehearsal of the performance of the behavior one or more times in a context or at a time when the performance may not be necessary, in order to increase habit and skill", "note": "if aiming to associate performance with the context, also code 8.3, Habit formation", "ex": "Prompt asthma patients to practice measuring their peak flow in the nurse’s consulting room"}, "8.2": {"label": "Behavior substitution", "def": "Prompt substitution of the unwanted behavior with a wanted or neutral behavior", "note": "if this occurs regularly, also code 8.4, Habit reversal", "ex": "Suggest that the person goes for a walk rather than watches television"}, "8.3": {"label": "Habit formation", "def": "Prompt rehearsal and repetition of the behavior in the same context repeatedly so that the context elicits the behavior", "note": "also code 8.1, Behavioral practice/rehearsal", "ex": "Prompt patients to take their statin tablet before brushing their teeth every evening"}, "8.4": {"label": "Habit reversal", "def": "Prompt rehearsal and repetition of an alternative behavior to replace an unwanted habitual behavior", "note": "also code 8.2, Behavior substitution", "ex": "Ask the person to walk up stairs at work where they previously always took the lift"}, "8.5": {"label": "Overcorrection", "def": "Ask to repeat the wanted behavior in an exaggerated way following an unwanted behaviour", "note": "", "ex": "Ask to eat only fruit and vegetables the day after a poor diet"}, "8.6": {"label": "Generalisation of a target behavior", "def": "Advise to perform the wanted behaviour, which is already performed in a particular situation, in another situation", "note": "", "ex": "Advise to repeat toning exercises learned in the gym when at home"}, "8.7": {"label": "Graded tasks", "def": "Set easy-to-perform tasks, making them increasingly difficult, but achievable, until behavior is performed", "note": "", "ex": "Ask the person to walk for 100 yards a day for the first week, then half a mile a day after they have successfully achieved 100 yards, then two miles a day after they have successfully achieved one mile"}, "9.1": {"label": "Credible source", "def": "Present verbal or visual communication from a credible source in favour of or against the behavior", "note": "code this BCT if source generally agreed on as credible e.g., health professionals, celebrities or words used to indicate expertise or leader in field and if the communication has the aim of persuading; if information about health consequences, also code 5.1, Information about health consequences, if about emotional consequences, also code 5.6, Information about emotional consequences; if about social, environmental or unspecified consequences also code 5.3, Information about social and environmental consequences", "ex": "Present a speech given by a high status professional to emphasise the importance of not exposing patients to unnecessary radiation by ordering x-rays for back pain"}, "9.2": {"label": "Pros and cons", "def": "Advise the person to identify and compare reasons for wanting (pros) and not wanting to (cons) change the behavior (includes ‘Decisional balance’)", "note": "if providing information about health consequences, also code 5.1, Information about health consequences; if providing information about emotional consequences, also code 5.6, Information about emotional consequences; if providing information about social, environmental or unspecified consequences also code 5.3, Information about social and environmental consequences", "ex": "Advise the person to list and compare the advantages and disadvantages of prescribing antibiotics for upper respiratory tract infections"}, "9.3": {"label": "Comparative imagining of future outcomes", "def": "Prompt or advise the imagining and comparing of future outcomes of changed versus unchanged behaviour", "note": "", "ex": "Prompt the person to imagine and compare likely or possible outcomes following attending versus not attending a screening appointment"}, "10.1": {"label": "Material incentive (behavior)", "def": "Inform that money, vouchers or other valued objects will be delivered if and only if there has been effort and/or progress in performing the behavior (includes ‘Positive reinforcement’)", "note": "if incentive is social, code 10.5, Social incentive if unspecified code 10.6, Non-specific incentive, and not 10.1, Material incentive (behavior); if incentive is for outcome, code 10.8, Incentive (outcome). If reward is delivered also code one of: 10.2, Material reward (behavior); 10.3, Non-specific reward; 10.4, Social reward, 10.9, Self-reward; 10.10, Reward (outcome)", "ex": "Inform that a financial payment will be made each month in pregnancy that the woman has not smoked"}, "10.2": {"label": "Material reward (behavior)", "def": "Arrange for the delivery of money, vouchers or other valued objects if and only if there has been effort and/or progress in performing the behavior (includes ‘Positive reinforcement’)", "note": "If reward is social, code 10.4, Social reward, if unspecified code 10.3, Non-specific reward, and not 10.1, Material reward (behavior); if reward is for outcome, code 10.10, Reward (outcome). If informed of reward in advance of rewarded behaviour, also code one of: 10.1, Material incentive (behaviour); 10.5, Social incentive; 10.6, Non-specific incentive; 10.7, Self-incentive; 10.8, Incentive (outcome)", "ex": "Arrange for the person to receive money that would have been spent on cigarettes if and only if the smoker has not smoked for one month"}, "10.3": {"label": "Non-specific reward", "def": "Arrange delivery of a reward if and only if there has been effort and/or progress in performing the behavior (includes ‘Positive reinforcement’)", "note": "if reward is material, code 10.2, Material reward (behavior), if social, code 10.4, Social reward, and not 10.3, Non-specific reward; if reward is for outcome code 10.10, Reward (outcome). If informed of reward in advance of rewarded behaviour, also code one of: 10.1, Material incentive (behaviour); 10.5, Social incentive; 10.6, Non-specific incentive; 10.7, Self-incentive; 10.8, Incentive (outcome)", "ex": "Identify something (e.g. an activity such as a visit to the cinema) that the person values and arrange for this to be delivered if and only if they attend for health screening"}, "10.4": {"label": "Social reward", "def": "Arrange verbal or non-verbal reward if and only if there has been effort and/or progress in performing the behavior (includes ‘Positive reinforcement’)", "note": "if reward is material, code 10.2, Material reward (behavior), if unspecified code 10.3, Non-specific reward, and not 10.4, Social reward; if reward is for outcome code 10.10, Reward (outcome). If informed of reward in advance of rewarded behaviour, also code one of: 10.1, Material incentive (behaviour); 10.5, Social incentive; 10.6, Non-specific incentive; 10.7, Self-incentive; 10.8, Incentive (outcome)", "ex": "Congratulate the person for each day they eat a reduced fat diet"}, "10.5": {"label": "Social incentive", "def": "Inform that a verbal or non-verbal reward will be delivered if and only if there has been effort and/or progress in performing the behavior (includes ‘Positive reinforcement’)", "note": "if incentive is material, code 10.1, Material incentive (behavior), if unspecified code 10.6, Non-specific incentive, and not 10.5, Social incentive; if incentive is for outcome code 10.8, Incentive (outcome). If reward is delivered also code one of: 10.2, Material reward (behavior); 10.3, Non-specific reward; 10.4, Social reward, 10.9, Self-reward; 10.10, Reward (outcome)", "ex": "Inform that they will be congratulated for each day they eat a reduced fat diet"}, "10.6": {"label": "Non-specific incentive", "def": "Inform that a reward will be delivered if and only if there has been effort and/or progress in performing the behavior (includes ‘Positive reinforcement’)", "note": "if incentive is material, code 10.1, Material incentive (behavior), if social, code 10.5, Social incentive and not 10.6, Non-specific incentive; if incentive is for outcome code 10.8, Incentive (outcome). If reward is delivered also code one of: 10.2, Material reward (behavior); 10.3, Non-specific reward; 10.4, Social reward, 10.9, Self-reward; 10.10, Reward (outcome)", "ex": "Identify an activity that the person values and inform them that this will happen if and only if they attend for health screening"}, "10.7": {"label": "Self-incentive", "def": "Plan to reward self in future if and only if there has been effort and/or progress in performing the behavior", "note": "if self-reward is material, also code 10.1, Material incentive (behavior), if social, also code 10.5, Social incentive, if unspecified, also code 10.6, Non-specific incentive; if incentive is for outcome code 10.8, Incentive (outcome). If reward is delivered also code one of: 10.2, Material reward (behavior); 10.3, Non-specific reward; 10.4, Social reward, 10.9, Self-reward; 10.10, Reward (outcome)", "ex": "Encourage to provide self with material (e.g., new clothes) or other valued objects if and only if they have adhered to a healthy diet"}, "10.8": {"label": "Incentive (outcome)", "def": "Inform that a reward will be delivered if and only if there has been effort and/or progress in achieving the behavioural outcome (includes ‘Positive reinforcement’)", "note": "this includes social, material, self-and non-specific incentives for outcome; if incentive is for the behavior code 10.5, Social incentive, 10.1, Material incentive (behavior), 10.6, Non-specific incentive or 10.7, Self-incentive and not 10.8, Incentive (outcome). If reward is delivered also code one of: 10.2, Material reward (behavior); 10.3, Non-specific reward; 10.4, Social reward, 10.9, Self-reward; 10.10, Reward (outcome)", "ex": "Inform the person that they will receive money if and only if a certain amount of weight is lost"}, "10.9": {"label": "Self-reward", "def": "Prompt self-praise or self-reward if and only if there has been effort and/or progress in performing the behavior", "note": "if self-reward is material, also code 10.2, Material reward (behavior), if social, also code 10.4, Social reward, if unspecified, also code 10.3, Non-specific reward; if reward is for outcome code 10.10, Reward (outcome). If informed of reward in advance of rewarded behaviour, also code one of: 10.1, Material incentive (behaviour); 10.5, Social incentive; 10.6, Non-specific incentive; 10.7, Self-incentive; 10.8, Incentive (outcome)", "ex": "Encourage to reward self with material (e.g., new clothes) or other valued objects if and only if they have adhered to a healthy diet"}, "10.10": {"label": "Reward (outcome)", "def": "Arrange for the delivery of a reward if and only if there has been effort and/or progress in achieving the behavioral outcome (includes ‘Positive reinforcement’)", "note": "this includes social, material, self-and non-specific rewards for outcome; if reward is for the behavior code 10.4, Social reward, 10.2, Material reward (behavior), 10.3, Non-specific reward or 10.9, Self-reward and not 10.10, Reward (outcome). If informed of reward in advance of rewarded behaviour, also code one of: 10.1, Material incentive (behaviour); 10.5, Social incentive; 10.6, Non-specific incentive; 10.7, Self-incentive; 10.8, Incentive (outcome)", "ex": "Arrange for the person to receive money if and only if a certain amount of weight is lost"}, "10.11": {"label": "Future punishment", "def": "Inform that future punishment or removal of reward will be a consequence of performance of an unwanted behavior (may include fear arousal) (includes ‘Threat’)", "note": "", "ex": "Inform that continuing to consume 30 units of alcohol per day is likely to result in loss of employment if the person continues"}, "11.1": {"label": "Pharmacological support", "def": "Provide, or encourage the use of or adherence to, drugs to facilitate behavior change", "note": "if pharmacological support to reduce negative emotions (i.e. anxiety) then also code 11.2, Reduce negative emotions", "ex": "Suggest the patient asks the family physician for nicotine replacement therapy to facilitate smoking cessation"}, "11.2": {"label": "Reduce negative emotions", "def": "Advise on ways of reducing negative emotions to facilitate performance of the behavior (includes ‘Stress Management’)", "note": "if includes analysing the behavioural problem, also code 1.2, Problem solving", "ex": "Advise on the use of stress management skills, e.g. to reduce anxiety about joining Alcoholics Anonymous"}, "11.3": {"label": "Conserving mental resources", "def": "Advise on ways of minimising demands on mental resources to facilitate behavior change", "note": "", "ex": "Advise to carry food calorie content information to reduce the burden on memory in making food choices"}, "11.4": {"label": "Paradoxical instructions", "def": "Advise to engage in some form of the unwanted behavior with the aim of reducing motivation to engage in that behaviour", "note": "", "ex": "Advise a smoker to smoke twice as many cigarettes a day as they usually do Tell the person to stay awake as long as possible in order to reduce insomnia"}, "12.1": {"label": "Restructuring the physical environment", "def": "Change, or advise to change the physical environment in order to facilitate performance of the wanted behavior or create barriers to the unwanted behavior (other than prompts/cues, rewards and punishments)", "note": "this may also involve 12.3, Avoidance/reducing exposure to cues for the behavior; if restructuring of the social environment code 12.2, Restructuring the social environment; if only adding objects to the environment, code 12.5, Adding objects to the environment", "ex": "Advise to keep biscuits and snacks in a cupboard that is inconvenient to get to Arrange to move vending machine out of the school"}, "12.2": {"label": "Restructuring the social environment", "def": "Change, or advise to change the social environment in order to facilitate performance of the wanted behavior or create barriers to the unwanted behavior (other than prompts/cues, rewards and punishments)", "note": "this may also involve 12.3, Avoidance/reducing exposure to cues for the behavior; if also restructuring of the physical environment also code 12.1, Restructuring the physical environment", "ex": "Advise to minimise time spent with friends who drink heavily to reduce alcohol consumption"}, "12.3": {"label": "Avoidance/reducing exposure to cues for the behavior", "def": "Advise on how to avoid exposure to specific social and contextual/physical cues for the behavior, including changing daily or weekly routines", "note": "this may also involve 12.1, Restructuring the physical environment and/or 12.2, Restructuring the social environment; if the BCT includes analysing the behavioral problem, only code 1.2, Problem solving", "ex": "Suggest to a person who wants to quit smoking that their social life focus on activities other than pubs and bars which have been associated with smoking"}, "12.4": {"label": "Distraction", "def": "Advise or arrange to use an alternative focus for attention to avoid triggers for unwanted behaviour", "note": "", "ex": "Suggest to a person who is trying to avoid between-meal snacking to focus on a topic they enjoy (e.g. holiday plans) instead of focusing on food"}, "12.5": {"label": "Adding objects to the environment", "def": "Add objects to the environment in order to facilitate performance of the behavior", "note": "Provision of information (e.g. written, verbal, visual) in a booklet or leaflet is insufficient. If this is accompanied by social support, also code 3.2, Social support (practical); if the environment is changed beyond the addition of objects, also code 12.1, Restructuring the physical environment", "ex": "Provide free condoms to facilitate safe sex Provide attractive toothbrush to improve tooth brushing technique"}, "12.6": {"label": "Body changes", "def": "Alter body structure, functioning or support directly to facilitate behavior change", "note": "", "ex": "Prompt strength training, relaxation training or provide assistive aids (e.g. a hearing aid)"}, "13.1": {"label": "Identification of self as role model", "def": "Inform that one's own behavior may be an example to others", "note": "", "ex": "Inform the person that if they eat healthily, that may be a good example for their children"}, "13.2": {"label": "Framing/reframing", "def": "Suggest the deliberate adoption of a perspective or new perspective on behavior (e.g. its purpose) in order to change cognitions or emotions about performing the behavior (includes ‘Cognitive structuring’); If information about consequences then code 5.1, Information about health consequences, 5.6, Information about emotional consequences or 5.3, Information about social and environmental consequences instead of 13.2, Framing/reframing", "note": "", "ex": "Suggest that the person might think of the tasks as reducing sedentary behavior (rather than increasing activity)"}, "13.3": {"label": "Incompatible beliefs", "def": "Draw attention to discrepancies between current or past behavior and self-image, in order to create discomfort (includes ‘Cognitive dissonance’)", "note": "", "ex": "Draw attention to a doctor’s liberal use of blood transfusion and their self-identification as a proponent of evidence-based medical practice"}, "13.4": {"label": "Valued self-identity", "def": "Advise the person to write or complete rating scales about a cherished value or personal strength as a means of affirming the person’s identity as part of a behavior change strategy (includes ‘Self-affirmation’)", "note": "", "ex": "Advise the person to write about their personal strengths before they receive a message advocating the behavior change"}, "13.5": {"label": "Identity associated with changed behavior", "def": "Advise the person to construct a new self-identity as someone who ‘used to engage with the unwanted behavior’", "note": "", "ex": "Ask the person to articulate their new identity as an ‘ex-smoker’"}, "14.1": {"label": "Behavior cost", "def": "Arrange for withdrawal of something valued if and only if an unwanted behavior is performed (includes ‘Response cost’).", "note": "if withdrawal of contingent reward code, 14.3, Remove reward", "ex": "Subtract money from a prepaid refundable deposit when a cigarette is smoked"}, "14.2": {"label": "Punishment", "def": "Arrange for aversive consequence contingent on the performance of the unwanted behavior", "note": "", "ex": "Arrange for the person to wear unattractive clothes following consumption of fatty foods"}, "14.3": {"label": "Remove reward", "def": "Arrange for discontinuation of contingent reward following performance of the unwanted behavior (includes ‘Extinction’)", "note": "", "ex": "Arrange for the other people in the household to ignore the person every time they eat chocolate (rather than attending to them by criticising or persuading)"}, "14.4": {"label": "Reward approximation", "def": "Arrange for reward following any approximation to the target behavior, gradually rewarding only performance closer to the wanted behavior (includes ‘Shaping’)", "note": "also code one of 59-63", "ex": "Arrange reward for any reduction in daily calories, gradually requiring the daily calorie count to become closer to the planned calorie intake"}, "14.5": {"label": "Rewarding completion", "def": "Build up behavior by arranging reward following final component of the behavior; gradually add the components of the behavior that occur earlier in the behavioral sequence (includes ‘Backward chaining’)", "note": "also code one of 10.2, Material reward (behavior); 10.3, Non-specific reward; 10.4, Social reward, 10.9, Self-reward; 10.10, Reward (outcome)", "ex": "Reward eating a supplied low calorie meal; then make reward contingent on cooking and eating the meal; then make reward contingent on purchasing, cooking and eating the meal"}, "14.6": {"label": "Situation-specific reward", "def": "Arrange for reward following the behavior in one situation but not in another (includes ‘Discrimination training’)", "note": "also code one of 10.2, Material reward (behavior); 10.3, Non-specific reward; 10.4, Social reward, 10.9, Self-reward; 10.10, Reward (outcome)", "ex": "Arrange reward for eating at mealtimes but not between meals"}, "14.7": {"label": "Reward incompatible behavior", "def": "Arrange reward for responding in a manner that is incompatible with a previous response to that situation (includes ‘Counter-conditioning’)", "note": "also code one of 10.2, Material reward (behavior); 10.3, Non-specific reward; 10.4, Social reward, 10.9, Self-reward; 10.10, Reward (outcome)", "ex": "Arrange reward for ordering a soft drink at the bar rather than an alcoholic beverage"}, "14.8": {"label": "Reward alternative behavior", "def": "Arrange reward for performance of an alternative to the unwanted behavior (includes ‘Differential reinforcement’)", "note": "also code one of 10.2, Material reward (behavior); 10.3, Non-specific reward; 10.4, Social reward, 10.9, Self-reward; 10.10, Reward (outcome); consider also coding 1.2, Problem solving", "ex": "Reward for consumption of low fat foods but not consumption of high fat foods"}, "14.9": {"label": "Reduce reward frequency", "def": "Arrange for rewards to be made contingent on increasing duration or frequency of the behavior (includes ‘Thinning’)", "note": "also code one of 10.2, Material reward (behavior); 10.3, Non-specific reward; 10.4, Social reward, 10.9, Self-reward; 10.10, Reward (outcome)", "ex": "Arrange reward for each day without smoking, then each week, then each month, then every 2 months and so on"}, "14.10": {"label": "Remove punishment", "def": "Arrange for removal of an unpleasant consequence contingent on performance of the wanted behavior (includes ‘Negative reinforcement’)", "note": "", "ex": "Arrange for someone else to do housecleaning only if the person has adhered to the medication regimen for a week"}, "15.1": {"label": "Verbal persuasion about capability", "def": "Tell the person that they can successfully perform the wanted behavior, arguing against self-doubts and asserting that they can and will succeed", "note": "", "ex": "Tell the person that they can successfully increase their physical activity, despite their recent heart attack."}, "15.2": {"label": "Mental rehearsal of successful performance", "def": "Advise to practise imagining performing the behavior successfully in relevant contexts", "note": "", "ex": "Advise to imagine eating and enjoying a salad in a work canteen"}, "15.3": {"label": "Focus on past success", "def": "Advise to think about or list previous successes in performing the behavior (or parts of it)", "note": "", "ex": "Advise to describe or list the occasions on which the person had ordered a non-alcoholic drink in a bar"}, "15.4": {"label": "Self-talk", "def": "Prompt positive self-talk (aloud or silently) before and during the behavior", "note": "", "ex": "Prompt the person to tell themselves that a walk will be energising"}, "16.1": {"label": "Imaginary punishment", "def": "Advise to imagine performing the unwanted behavior in a real-life situation followed by imagining an unpleasant consequence (includes ‘Covert sensitisation’)", "note": "", "ex": "Advise to imagine overeating and then vomiting"}, "16.2": {"label": "Imaginary reward", "def": "Advise to imagine performing the wanted behavior in a real-life situation followed by imagining a pleasant consequence (includes ‘Covert conditioning’)", "note": "", "ex": "Advise the health professional to imagine giving dietary advice followed by the patient losing weight and no longer being diabetic"}, "16.3": {"label": "Vicarious consequences", "def": "Prompt observation of the consequences (including rewards and punishments) for others when they perform the behavior", "note": "if observation of health consequences, also code 5.1, Information about health consequences; if of emotional consequences, also code 5.6, Information about emotional consequences, if of social, environmental or unspecified consequences, also code 5.3, Information about social and environmental consequences", "ex": "Draw attention to the positive comments other staff get when they disinfect their hands regularly"}};
+
+/* ---------- 26 BCT-sets (uit het coderingsinstrument v4) ---------- */
+const SETS = [
+ {n:1, name:"Creating discrepancy", ref:"1.6", purpose:"To help the client see and experience the problem."},
+ {n:2, name:"Installing expected outcomes", ref:"5.1–5.3, 5.5–5.6, 6.3, 9.2, 13.1, 13.3–13.5, 16.1–16.3", purpose:"To help the client anticipate one or more relevant types of benefit from change."},
+ {n:3, name:"Problem solving", ref:"1.2, 4.2, 9.3", purpose:"To clarify the problem and possible solutions for the client. This may include a topographical analysis, an analysis of maintaining factors, and an overview of possible solutions."},
+ {n:4, name:"Setting an outcome goal", ref:"1.3", purpose:"To reinforce or initially formulate an outcome goal related to important values."},
+ {n:5, name:"Setting a behavioral goal", ref:"1.1", purpose:"To reinforce or initially formulate a behavioral goal related to an important outcome goal."},
+ {n:6, name:"Developing a concrete action plan", ref:"1.4", purpose:"To plan the content and timing of the performance of specific behavior and/or its relation to an anticipated situation."},
+ {n:7, name:"Establishing commitment", ref:"1.8–1.9", purpose:"To secure the performance of specific behavior using external means (contract, agreement, reaffirming a promise, etc.)."},
+ {n:8, name:"Preparing performance", ref:"4.1, 6.1, 8.1", purpose:"To teach the performance of specific behavior within the coaching process."},
+ {n:9, name:"Working with monitoring", ref:"2.1, 2.3–2.5, 5.4", purpose:"To have aspects of behavior monitored."},
+ {n:10, name:"Restructuring the physical environment", ref:"7.1–7.5, 12.1, 12.3–12.6", purpose:"To adapt the client's physical environment in order to support the performance and maintenance of specific behavior."},
+ {n:11, name:"Restructuring the social environment", ref:"3.1–3.3, 12.2", purpose:"To adapt the client's social environment in order to support the performance and maintenance of specific behavior."},
+ {n:12, name:"Pharmacological support", ref:"11.1", purpose:"To support the performance and maintenance of behavior through pharmacological means."},
+ {n:13, name:"Working-memory hygiene", ref:"11.2–11.4", purpose:"To optimize cognitive processes such as directing attention, listening, thinking, and planning."},
+ {n:14, name:"Substitution", ref:"8.2", purpose:"To replace a specific behavior with another behavior."},
+ {n:15, name:"Habit formation", ref:"8.3–8.4", purpose:"To embed specific behavior in routines so that it no longer depends on a decision-making process."},
+ {n:16, name:"Encouraging self-talk", ref:"15.4", purpose:"To teach the client self-talk and encourage its use as self-control behavior."},
+ {n:17, name:"Using rewards", ref:"10.1–10.10, 14.5–14.9", purpose:"To reinforce specific client behavior by contingently delivering a reward or removing a punishment."},
+ {n:18, name:"Using punishment", ref:"8.5, 10.11, 14.1–14.3, 14.10", purpose:"To punish or discourage specific client behavior by contingently delivering punishment or withholding a reward."},
+ {n:19, name:"Shaping", ref:"8.7, 14.4", purpose:"To develop specific behavior by reinforcing successive approximations / component behaviors."},
+ {n:20, name:"Generalization / discrimination", ref:"8.6", purpose:"To reinforce behavior in more or fewer situations."},
+ {n:21, name:"Providing feedback", ref:"2.2, 2.7", purpose:"To make information about, from, or applicable to the client explicit or activate it in order to influence the self-regulation process."},
+ {n:22, name:"Biofeedback", ref:"2.6", purpose:"To use a monitoring device or procedure to help the client learn about their physiological state and how it can be influenced."},
+ {n:23, name:"Exposure", ref:"7.6–7.7", purpose:"To help the client learn through exposure (including satiation) that an experienced reinforcement or punishment associated with a stimulus decreases."},
+ {n:24, name:"Learning contingencies", ref:"7.8, 4.4", purpose:"To help the client learn, through interpretations and/or noticing for themselves, what the consequences of particular behavior are."},
+ {n:25, name:"Evaluating behavior and/or outcomes", ref:"1.5, 1.7", purpose:"To make sense of experiences while working toward outcome and/or behavioral goals."},
+ {n:26, name:"Cognitive restructuring", ref:"4.3, 6.2, 13.2, 15.1–15.3", purpose:"To help the client view situations and experiences differently."}
+];
+
+const TABS = [
+ {id:"mot", title:"1. Motivation", short:"Motivation",
+  intro:"Technieken die de cliënt helpen een probleem te ervaren als gevolg van gedrag, een gewenst uitkomstdoel (en waarden) te formuleren, oplossingen te zoeken in de richting van dat doel, en positieve uitkomsten van gedragsverandering te verzamelen.",
+  groups:[{title:null, sets:[1,2,3,4]}]},
+ {id:"prep", title:"2. Behavioral preparation", short:"Behavioral preparation",
+  intro:"Samenvoeging van de oorspronkelijke tabellen 2, 3 en 4: voorbereiding van specifiek gedrag (Goals / planning), ondersteuning van het doelgedrag (Self-control) en toepassing van operante conditionering (Behavioral control).",
+  groups:[
+   {title:"Goals / planning", desc:"het uitvoeren van specifiek gedrag voorbereiden", sets:[5,6,7,8,9]},
+   {title:"Self-control", desc:"het optreden van het doelgedrag ondersteunen", sets:[10,11,12,13,14,15,16]},
+   {title:"Behavioral control", desc:"principes van operante conditionering toepassen", sets:[17,18,19,20]}
+  ]},
+ {id:"eval", title:"3. Evaluation", short:"Evaluation",
+  intro:"Technieken die expliciet het leren ondersteunen over de ervaren gevolgen van het uitvoeren van gedrag (oorspronkelijke tabel 5, Learning).",
+  groups:[{title:null, sets:[21,22,23,24,25,26]}]}
+];
+
+const DIMS = [
+ {k:"personalisatie", name:"Personalisatie", d:"Aanpak afgestemd op situatie, kenmerken en veranderingen cliënt."},
+ {k:"communicatie", name:"Communicatie", d:"Doorvragen, reacties uitlokken en inspelen op wat cliënt zegt."},
+ {k:"selfmanagement", name:"Self-management", d:"Rationale uitgelegd; cliënt leert zichzelf later te coachen."},
+ {k:"relatie", name:"Relatie", d:"Werkrelatie onderhouden, versterken of herstellen (complimenten, zelfonthulling)."},
+ {k:"samenwerking", name:"Samenwerking", d:"Taken, verwachtingen en mate van sturing expliciet afgestemd."},
+ {k:"structureren", name:"Structureren", d:"Richting geven: sessie ordenen, tijd bewaken, onderwerpen sturen."}
+];
+const DIM_SCALE = {0:"afwezig / onvoldoende", 1:"enigszins aanwezig", 2:"duidelijk en consequent aanwezig"};
+
+/* expand "5.1–5.6, 6.3" -> codes */
+function expand(ref){
+  const out=[];
+  ref.split(",").map(s=>s.trim()).forEach(part=>{
+    const m=part.split(/[–-]/).map(s=>s.trim());
+    if(m.length===2){
+      const [a1,a2]=m[0].split(".").map(Number),[b1,b2]=m[1].split(".").map(Number);
+      if(a1===b1){for(let i=a2;i<=b2;i++) out.push(a1+"."+i);}
+    } else out.push(part);
+  });
+  return [...new Set(out)];
+}
+SETS.forEach(s=>{s.codes=expand(s.ref); s.tab=TABS.find(t=>t.groups.some(g=>g.sets.includes(s.n))).id;});
+const setByN=n=>SETS.find(s=>s.n===n);
+// how many sets use a code (to flag overlap)
+const codeUse={}; SETS.forEach(s=>s.codes.forEach(c=>{(codeUse[c]=codeUse[c]||[]).push(s.n)}));
+
+/* ---------- state ---------- */
+const KEY="bct-coding-v1";
+let state=blank();
+function blank(){return {meta:{date:new Date().toISOString().slice(0,10)}, sets:{}, bcts:{}, session:{}};}
+function load(){try{const r=localStorage.getItem(KEY); if(r){const p=JSON.parse(r); if(p&&p.sets){state=Object.assign(blank(),p); state.session=state.session||{};}}}catch(e){}}
+let saveT;
+function save(){
+  clearTimeout(saveT);
+  saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(state)); flashSaved();}catch(e){document.getElementById("saveState").textContent="Niet opgeslagen: exporteer JSON";}},250);
+}
+function flashSaved(){const el=document.getElementById("saveState"); el.textContent="Opgeslagen "+new Date().toLocaleTimeString("nl-NL",{hour:"2-digit",minute:"2-digit"});}
+const S=n=>state.sets[n]||(state.sets[n]={present:false,theory:null,note:""});
+const B=(n,c)=>state.bcts[n+"|"+c]||(state.bcts[n+"|"+c]={present:false,theory:null});
+const getS=n=>state.sets[n]||{present:false,theory:null,note:""};
+const getB=(n,c)=>state.bcts[n+"|"+c]||{present:false,theory:null};
+
+let activeTab="mot";
+
+/* ---------- render ---------- */
+function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function seg(kind,n,c,val){
+  return `<div class="seg" role="group" aria-label="Theorie">`+[0,1,2].map(v=>
+   `<button type="button" data-act="theory" data-kind="${kind}" data-n="${n}" ${c?`data-c="${c}"`:""} data-v="${v}" aria-pressed="${val===v}" title="Theorie ${v}">${v}</button>`).join("")+`</div>`;
+}
+function tabCount(id){
+  return SETS.filter(s=>s.tab===id && setActive(s.n)).length;
+}
+function setActive(n){const s=setByN(n); return getS(n).present || s.codes.some(c=>getB(n,c).present);}
+
+function renderTabs(){
+  const bar=document.getElementById("tabBar");
+  bar.innerHTML=TABS.map(t=>`<button class="tab ${activeTab===t.id?"active":""}" data-tab="${t.id}"><span class="dot"></span>${esc(t.title)}<span class="count">${tabCount(t.id)}/${SETS.filter(s=>s.tab===t.id).length}</span></button>`).join("")
+   +`<button class="tab ${activeTab==="sess"?"active":""}" data-tab="sess"><span class="dot"></span>4. Sessiekwaliteit<span class="count">${DIMS.filter(d=>dimScore(d.k)!==null).length}/6</span></button>`
+   +`<button class="tab ${activeTab==="sum"?"active":""}" data-tab="sum"><span class="dot"></span>Overzicht &amp; export</button>`;
+  const root=document.documentElement.style;
+  const col={mot:["--mot","--mot-bg"],prep:["--prep","--prep-bg"],eval:["--eval","--eval-bg"],sess:["--sess","--sess-bg"],sum:["--prep","--prep-bg"]}[activeTab];
+  root.setProperty("--accent",`var(${col[0]})`); root.setProperty("--accent-bg",`var(${col[1]})`);
+  document.getElementById("toolbar").style.display=(activeTab==="sum"||activeTab==="sess")?"none":"flex";
+}
+
+function renderSetRow(s){
+  const st=getS(s.n);
+  const bctHtml=s.codes.map(c=>{
+    const b=getB(s.n,c);
+    const others=codeUse[c].filter(x=>x!==s.n);
+    return `<div class="bct ${b.present?"on":""}" data-code="${c}" data-label="${esc(BCT[c].toLowerCase())}">
+      <span class="cb"><input type="checkbox" data-act="bct" data-n="${s.n}" data-c="${c}" ${b.present?"checked":""} aria-label="${c} aanwezig">
+        <span><span class="code">${c}</span> <button type="button" class="name" data-act="info" data-c="${c}" title="Klik voor definitie, toelichting en voorbeelden">${esc(BCT[c])}</button>${others.length?`<span class="multi" title="Komt ook voor in set ${others.join(", ")}">ook set ${others.join(", ")}</span>`:""}</span></span>
+      <span class="theory ${b.present?"":"dim"}">${seg("bct",s.n,c,b.theory)}</span>
+    </div>`;}).join("");
+  return `<div class="set-row ${setActive(s.n)?"on":""}" data-set="${s.n}">
+    <div class="c1">
+      <div class="set-name"><span class="num">${s.n}</span><span>${esc(s.name)}</span></div>
+            <div class="set-score">
+        <span class="lbl">Score op setniveau</span>
+        <div class="row-line">
+          <label class="cb"><input type="checkbox" data-act="set" data-n="${s.n}" ${st.present?"checked":""}> Set aanwezig</label>
+          <span class="theory ${st.present?"":"dim"}"><span class="tl">Theorie</span>${seg("set",s.n,null,st.theory)}</span>
+        </div>
+        <textarea class="note" rows="1" data-act="note" data-n="${s.n}" placeholder="Tijdstempel / citaat / toelichting">${esc(st.note)}</textarea>
+      </div>
+    </div>
+    <div class="c2">${bctHtml}</div>
+    <div class="c3 purpose">${esc(s.purpose)}</div>
+  </div>`;
+}
+
+function renderView(){
+  const v=document.getElementById("view");
+  if(activeTab==="sum"){v.innerHTML=renderSummary(); return;}
+  if(activeTab==="sess"){v.innerHTML=renderSession(); return;}
+  const t=TABS.find(x=>x.id===activeTab);
+  let h=`<h2 class="tab-title">${esc(t.title)}</h2>
+   <div class="grid"><div class="grid-head"><div>BCT-set &amp; score op setniveau</div><div>Specifieke BCT's (BCTTv1: code &amp; naam) · aanwezig + theorie</div><div>Intended purpose</div></div>`;
+  t.groups.forEach(g=>{
+    if(g.title) h+=`<div class="group-title">${esc(g.title)}</div>`;
+    g.sets.forEach(n=>h+=renderSetRow(setByN(n)));
+  });
+  h+=`</div>`;
+  v.innerHTML=h;
+  applyFilter();
+}
+
+function applyFilter(){
+  const q=document.getElementById("search").value.trim().toLowerCase();
+  const only=document.getElementById("onlyScored").checked;
+  document.querySelectorAll(".set-row").forEach(row=>{
+    const n=+row.dataset.set, s=setByN(n);
+    let any=false;
+    row.querySelectorAll(".bct").forEach(b=>{
+      const m=q && (b.dataset.code===q || (q.includes(".") ? b.dataset.code.startsWith(q) : b.dataset.code.startsWith(q+".")) || b.dataset.label.includes(q));
+      b.classList.toggle("match",!!m); if(m) any=true;
+    });
+    const setMatch=q && (s.name.toLowerCase().includes(q) || s.purpose.toLowerCase().includes(q) || String(n)===q);
+    let hide=false;
+    if(q && !any && !setMatch) hide=true;
+    if(only && !setActive(n)) hide=true;
+    row.classList.toggle("hidden",hide);
+  });
+  document.querySelectorAll(".group-title").forEach(gt=>{
+    let el=gt.nextElementSibling, vis=false;
+    while(el && el.classList.contains("set-row")){ if(!el.classList.contains("hidden")) vis=true; el=el.nextElementSibling;}
+    gt.style.display=vis?"":"none";
+  });
+}
+
+function dimScore(k){const d=state.session&&state.session[k]; return d&&d.score!==undefined?d.score:null;}
+function D_(k){state.session=state.session||{}; return state.session[k]||(state.session[k]={score:null,note:""});}
+function renderSession(){
+  let h=`<h2 class="tab-title" style="margin-top:18px">4. Sessiekwaliteit</h2>
+  <div class="legend" style="margin:0 0 12px;justify-content:flex-start"><b>Score:</b>
+   <span class="lg"><span class="sw" style="background:var(--t0)">0</span>${DIM_SCALE[0]}</span>
+   <span class="lg"><span class="sw" style="background:var(--t1)">1</span>${DIM_SCALE[1]}</span>
+   <span class="lg"><span class="sw" style="background:var(--t2)">2</span>${DIM_SCALE[2]}</span></div>
+  <div class="grid"><div class="grid-head dim-grid"><div>Dimensie</div><div>Score (hele sessie)</div><div>Toelichting</div></div>`;
+  DIMS.forEach(d=>{
+    const v=dimScore(d.k), note=(state.session[d.k]||{}).note||"";
+    h+=`<div class="set-row dim-grid ${v!==null?"on":""}" data-dim="${d.k}">
+      <div class="c1"><div class="set-name">${esc(d.name)}</div><div class="dim-desc">${esc(d.d)}</div></div>
+      <div class="c2" style="display:flex;align-items:center">${segDim(d.k,v)}</div>
+      <div class="c3"><textarea class="note" rows="2" data-act="dimnote" data-k="${d.k}" placeholder="Tijdstempel / voorbeeld / toelichting">${esc(note)}</textarea></div>
+    </div>`;
+  });
+  return h+`</div>`;
+}
+function segDim(k,val){
+  return `<div class="seg seg-lg" role="group">`+[0,1,2].map(v=>`<button type="button" data-act="dim" data-k="${k}" data-v="${v}" aria-pressed="${val===v}">${v}</button>`).join("")+`</div>`;
+}
+
+/* ---------- figuur ---------- */
+const FIG_C={0:"#E24B4A",1:"#EF9F27",2:"#639922"};
+const FIG_HUE={mot:"#378ADD",prep:"#7F77DD",eval:"#D4537E"};
+function figLegend(){
+  return `<div class="fig-legend"><span><i style="background:${FIG_C[0]}"></i>theorie 0</span><span><i style="background:${FIG_C[1]}"></i>theorie 1</span><span><i style="background:${FIG_C[2]}"></i>theorie 2</span>
+  <span><i style="border:1.5px solid #5f6b76"></i>aanwezig, geen theoriescore</span><span><i style="border:1px dashed #9a9a9a"></i>niet gescoord</span>
+  <span><i style="width:18px;height:9px;border:1.5px solid #5f6b76;border-radius:2px"></i>setvakje (onderaan); daarboven één vakje per BCT</span></div>`;
+}
+function figureSVG(){
+  const maxN=Math.max(...SETS.map(s=>s.codes.length));
+  const W=1000,left=8,right=W-8,gap=20,b=15,g=3,setH=20,top=34;
+  const setY=top+14+maxN*(b+g)+8;
+  const H=setY+setH+96;
+  const colW=(right-left-2*gap)/26;
+  const out=[];
+  out.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif" role="img" aria-label="Gescoorde BCT-sets en BCT's per hoofdonderdeel">`);
+  out.push(`<rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>`);
+  let x=left;
+  TABS.forEach((t,i)=>{
+    const sets=t.groups.flatMap(gr=>gr.sets), w=sets.length*colW, hue=FIG_HUE[t.id];
+    out.push(`<rect x="${x}" y="${top}" width="${w}" height="${setY+setH+6-top}" rx="5" fill="${hue}" fill-opacity="0.08"/>`);
+    out.push(`<rect x="${x}" y="${setY+setH+8}" width="${w}" height="22" fill="${hue}" fill-opacity="0.22"/>`);
+    let nS=0,nB=0,totB=0;
+    sets.forEach((n,j)=>{
+      const s=setByN(n), cx=x+j*colW, bx=cx+(colW-b)/2, st=getS(n);
+      const present=setActive(n), th=present&&st.present?st.theory:null;
+      if(present) nS++;
+      let fill="none",stroke="#9a9a9a",dash=' stroke-dasharray="4 3"',sw=1.5;
+      if(th!==null&&th!==undefined){fill=FIG_C[th];stroke=FIG_C[th];dash="";}
+      else if(present){stroke="#5f6b76";dash="";sw=2;}
+      out.push(`<rect x="${cx+3}" y="${setY}" width="${colW-6}" height="${setH}" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"${dash}><title>Set ${n}. ${esc(s.name)} · ${th!==null&&th!==undefined?"theorie "+th:(present?"aanwezig, geen theoriescore":"niet gescoord")}</title></rect>`);
+      s.codes.forEach((c,r)=>{
+        const bb=getB(n,c), y=setY-8-(r+1)*(b+g); totB++;
+        let f="none",k="#c4c4c4",d=' stroke-dasharray="3 2"',kw=1;
+        if(bb.present&&bb.theory!==null){f=FIG_C[bb.theory];k=FIG_C[bb.theory];d="";nB++;}
+        else if(bb.present){k="#5f6b76";d="";kw=1.8;nB++;}
+        out.push(`<rect x="${bx}" y="${y}" width="${b}" height="${b}" rx="2" fill="${f}" stroke="${k}" stroke-width="${kw}"${d}><title>${c} ${esc(BCT[c])} · ${bb.present?(bb.theory!==null?"theorie "+bb.theory:"aanwezig, geen theoriescore"):"niet gescoord"}</title></rect>`);
+      });
+      out.push(`<text x="${cx+colW/2}" y="${setY+setH+24}" text-anchor="middle" font-size="12" fill="#3a434c">${n}</text>`);
+    });
+    out.push(`<text x="${x+w/2}" y="${setY+setH+52}" text-anchor="middle" font-size="15" font-weight="600" fill="#1d2329">${esc(t.short)}</text>`);
+    out.push(`<text x="${x+w/2}" y="${setY+setH+72}" text-anchor="middle" font-size="12.5" fill="#5f6b76">${nS}/${sets.length} sets · ${nB}/${totB} BCT's</text>`);
+    if(i<TABS.length-1){const lx=x+w+gap/2; out.push(`<line x1="${lx}" x2="${lx}" y1="${top-22}" y2="${setY+setH+80}" stroke="#878787" stroke-width="2"/>`);}
+    x+=w+gap;
+  });
+  out.push(`</svg>`);
+  return out.join("");
+}
+function figureBlock(withButtons){
+  return `<div class="fig-card"><div class="fig-top"><h3>Gescoorde technieken per hoofdonderdeel</h3>${withButtons?`<div class="actions"><button class="btn" data-act="figsvg">⬇ Figuur SVG</button><button class="btn" data-act="figpng">⬇ Figuur PNG</button></div>`:""}</div>${figLegend()}<div class="fig-svg">${figureSVG()}</div></div>`;
+}
+function downloadFigure(type){
+  const svg=figureSVG();
+  if(type==="svg"){download(fname("svg").replace("BCT_codering","BCT_figuur"),svg,"image/svg+xml");return;}
+  const img=new Image(), url=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));
+  img.onload=()=>{const vb=svg.match(/viewBox="0 0 (\d+) (\d+)"/), w=+vb[1]*2, h=+vb[2]*2;
+    const cv=document.createElement("canvas"); cv.width=w; cv.height=h; const ctx=cv.getContext("2d"); ctx.drawImage(img,0,0,w,h);
+    URL.revokeObjectURL(url);
+    cv.toBlob(bl=>{const a=document.createElement("a"); a.href=URL.createObjectURL(bl); a.download=fname("png").replace("BCT_codering","BCT_figuur"); document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),500);},"image/png");};
+  img.src=url;
+}
+
+/* ---------- summary rows (shared by summary, CSV, PDF) ---------- */
+function collect(onlyScored){
+  const rows=[];
+  TABS.forEach(t=>t.groups.forEach(g=>g.sets.forEach(n=>{
+    const s=setByN(n), st=getS(n);
+    const scored=setActive(n);
+    if(onlyScored && !scored) return;
+    rows.push({tab:t.short, level:"set", n, set:s.name, code:"", label:"", present:st.present, theory:st.theory, note:st.note||"", derived:!st.present&&scored});
+    s.codes.forEach(c=>{const b=getB(n,c); if(onlyScored && !b.present && b.theory===null) return;
+      rows.push({tab:t.short, level:"bct", n, set:s.name, code:c, label:BCT[c], present:b.present, theory:b.theory, note:""});});
+  })));
+  return rows;
+}
+function tb(v){return v===null||v===undefined?`<span class="tbadge tbn">–</span>`:`<span class="tbadge tb${v}">${v}</span>`;}
+function stats(){
+  const setsOn=SETS.filter(s=>setActive(s.n)).length;
+  let bctOn=0,th=[];
+  Object.entries(state.bcts).forEach(([k,b])=>{if(b.present){bctOn++; if(b.theory!==null) th.push(b.theory);}});
+  Object.values(state.sets).forEach(s=>{if(s.present&&s.theory!==null) th.push(s.theory);});
+  const setLevelOnly=SETS.filter(s=>getS(s.n).present && !s.codes.some(c=>getB(s.n,c).present)).length;
+  const mean=th.length?(th.reduce((a,b)=>a+b,0)/th.length).toFixed(2):"–";
+  return {setsOn,bctOn,setLevelOnly,mean,nth:th.length};
+}
+function renderSummary(){
+  const st=stats(), rows=collect(true);
+  let h=`<div class="sum-cards" style="margin-top:18px">
+    <div class="card"><div class="k">BCT-sets aanwezig</div><div class="v">${st.setsOn}<span style="font-size:15px;color:var(--muted)"> / 26</span></div><div class="s">Motivation ${tabCount("mot")} · Prep ${tabCount("prep")} · Evaluation ${tabCount("eval")}</div></div>
+    <div class="card"><div class="k">Specifieke BCT's</div><div class="v">${st.bctOn}</div><div class="s">aangevinkt op BCTTv1-niveau</div></div>
+    <div class="card"><div class="k">Alleen setniveau</div><div class="v">${st.setLevelOnly}</div><div class="s">sets zonder identificeerbare BCT</div></div>
+    <div class="card"><div class="k">Gem. theoriescore</div><div class="v">${st.mean}</div><div class="s">over ${st.nth} gescoorde items (0–2)</div></div>
+  </div>
+  ${figureBlock(true)}
+  <div class="help"><h3>Werkwijze</h3><ol>
+    <li>Kies het tabblad: <b>1. Motivation</b>, <b>2. Behavioral preparation</b> of <b>3. Evaluation</b>.</li>
+    <li>Zoek de BCT-set en vink binnen de set de specifieke BCTTv1-BCT aan die je observeert of infereert, met de theoriescore per BCT.</li>
+    <li>Is geen specifieke BCT te identificeren? Vink dan <b>Set aanwezig</b> aan en geef de theoriescore op setniveau. (Een aangevinkte BCT markeert de set automatisch als aanwezig.)</li>
+    <li><b>Theorie:</b> 0 = de BCT is in strijd met de theorie; 1 = neutraal/impliciet (standaard); 2 = bevat expliciet een of meer theorie-elementen (bv. werkingsmechanisme, haalbaar doel, relevante vergelijking).</li>
+    <li>Scoor in <b>4. Sessiekwaliteit</b> de hele sessie op zes dimensies (0–2).</li>
+    <li>Klik op een BCT-naam voor de definitie, toelichting en voorbeelden uit BCTTv1.</li>
+    <li>Exporteer per sessie: PDF (afdrukken → Opslaan als PDF), CSV (voor SPSS/R/Excel) of JSON (om later verder te coderen).</li>
+  </ol></div>`;
+  const colors={Motivation:"var(--mot)","Behavioral preparation":"var(--prep)",Evaluation:"var(--eval)"};
+  const bg={Motivation:"var(--mot-bg)","Behavioral preparation":"var(--prep-bg)",Evaluation:"var(--eval-bg)"};
+  h+=`<table class="sum"><colgroup><col style="width:28%"><col><col style="width:9%"><col style="width:8%"><col style="width:26%"></colgroup>
+   <thead><tr><th>BCT-set</th><th>BCT (BCTTv1)</th><th>Aanwezig</th><th>Theorie / score</th><th>Toelichting</th></tr></thead><tbody>`;
+  TABS.forEach(t=>{
+    const tr=rows.filter(r=>r.tab===t.short);
+    const nSets=SETS.filter(s=>s.tab===t.id).length;
+    h+=`<tr class="sec"><td colspan="5" style="border-left:5px solid ${colors[t.short]};background:${bg[t.short]};color:${colors[t.short]}">${esc(t.title)}<span class="sec-n">${tabCount(t.id)} van ${nSets} sets aanwezig</span></td></tr>`;
+    if(!tr.length){h+=`<tr><td colspan="5" class="sec-empty">Geen sets gescoord.</td></tr>`; return;}
+    tr.forEach(r=>{
+      h+= r.level==="set"
+       ? `<tr class="setlvl"><td>${r.n}. ${esc(r.set)}</td><td><span style="color:var(--muted);font-weight:400">setniveau</span></td><td>${r.present?"✓":(r.derived?"<span style='color:var(--muted);font-weight:400'>via BCT</span>":"")}</td><td>${r.present?tb(r.theory):""}</td><td style="font-weight:400">${esc(r.note)}</td></tr>`
+       : `<tr><td></td><td><b>${r.code}</b> ${esc(r.label)}</td><td>${r.present?"✓":""}</td><td>${tb(r.theory)}</td><td></td></tr>`;
+    });
+  });
+  h+=`<tr class="sec"><td colspan="5" style="border-left:5px solid var(--sess);background:var(--sess-bg);color:var(--sess)">4. Sessiekwaliteit<span class="sec-n">${DIMS.filter(d=>dimScore(d.k)!==null).length} van 6 gescoord</span></td></tr>`;
+  DIMS.forEach(d=>{h+=`<tr><td><b>${esc(d.name)}</b></td><td style="color:var(--muted)">${esc(d.d)}</td><td></td><td>${tb(dimScore(d.k))}</td><td>${esc((state.session[d.k]||{}).note||"")}</td></tr>`;});
+  return h+`</tbody></table>`;
+}
+
+/* ---------- PDF report ---------- */
+function buildReport(){
+  const m=state.meta, st=stats(), rows=collect(true);
+  let h=`<h1>BCT-codering leefstijlcoachsessie</h1><div class="rsub">Gegenereerd ${new Date().toLocaleString("nl-NL")} · 26 BCT-sets &amp; 92 BCT's (BCTTv1)</div>
+  <table class="meta-t">
+   <tr><td>Sessie-ID</td><td><b>${esc(m.session||"–")}</b></td><td>Codeur</td><td><b>${esc(m.coder||"–")}</b></td></tr>
+   <tr><td>Coach</td><td>${esc(m.coach||"–")}</td><td>Cliënt</td><td>${esc(m.client||"–")}</td></tr>
+   <tr><td>Datum codering</td><td>${esc(m.date||"–")}</td><td>Audiobestand</td><td>${esc(m.audio||"–")}</td></tr>
+   <tr><td>Sets aanwezig</td><td>${st.setsOn} / 26</td><td>Specifieke BCT's</td><td>${st.bctOn} (gem. theorie ${st.mean})</td></tr>
+  </table>
+  <h2>Figuur: gescoorde technieken per hoofdonderdeel</h2>${figLegend()}<div class="fig-svg">${figureSVG()}</div>`;
+  TABS.forEach(t=>{
+    const tr=rows.filter(r=>r.tab===t.short);
+    h+=`<h2>${esc(t.title)}</h2>`;
+    if(!tr.length){h+=`<div class="muted">Geen sets gescoord.</div>`; return;}
+    h+=`<table class="r"><thead><tr><th style="width:30%">BCT-set</th><th>BCT (BCTTv1)</th><th style="width:9%">Aanwezig</th><th style="width:8%">Theorie</th><th style="width:26%">Toelichting</th></tr></thead><tbody>`;
+    tr.forEach(r=>{
+      h+= r.level==="set"
+       ? `<tr class="setlvl"><td>${r.n}. ${esc(r.set)}</td><td class="muted">setniveau</td><td>${r.present?"ja":(r.derived?"via BCT":"")}</td><td>${r.present&&r.theory!==null?r.theory:""}</td><td style="font-weight:400">${esc(r.note)}</td></tr>`
+       : `<tr><td></td><td><b>${r.code}</b> ${esc(r.label)}</td><td>${r.present?"ja":""}</td><td>${r.theory??""}</td><td></td></tr>`;
+    });
+    h+=`</tbody></table>`;
+  });
+  h+=`<h2>4. Sessiekwaliteit</h2><table class="r"><thead><tr><th style="width:30%">Dimensie</th><th style="width:10%">Score</th><th>Toelichting</th></tr></thead><tbody>`+
+    DIMS.map(d=>`<tr><td>${esc(d.name)}</td><td>${dimScore(d.k)??"–"}</td><td>${esc((state.session[d.k]||{}).note||"")}</td></tr>`).join("")+`</tbody></table>`;
+  h+=`<div class="legend-p"><b>Theorie:</b> 0 = in strijd met theorie · 1 = neutraal/impliciet · 2 = expliciet theorie-consistent. Alleen gescoorde sets en BCT's zijn opgenomen.</div>`;
+  document.getElementById("report").innerHTML=h;
+}
+
+/* ---------- exports ---------- */
+function download(name,content,type){
+  const blob=new Blob([content],{type}); const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500);
+}
+function fname(ext){const id=(state.meta.session||"sessie").replace(/[^\w\-]+/g,"_"); return `BCT_codering_${id}_${state.meta.date||""}.${ext}`;}
+function toCsv(){
+  const m=state.meta, q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const head=["sessie_id","codeur","coach","client","datum","audio","tabel","set_nr","set_naam","niveau","bct_code","bct_label","aanwezig","theorie_of_score","toelichting"];
+  const lines=[head.join(";")];
+  collect(false).forEach(r=>{
+    const present=r.level==="set"?(r.present?1:0):(r.present?1:0);
+    lines.push([m.session,m.coder,m.coach,m.client,m.date,m.audio,r.tab,r.n,r.set,r.level,r.code,r.label,present,r.theory??"",r.note].map(q).join(";"));
+  });
+  DIMS.forEach(d=>lines.push([m.session,m.coder,m.coach,m.client,m.date,m.audio,"Sessiekwaliteit","","","sessie",d.k,d.name,"",dimScore(d.k)??"",(state.session[d.k]||{}).note||""].map(q).join(";")));
+  return "\ufeff"+lines.join("\r\n");
+}
+function toast(msg){const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2200);}
+
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{
+  const tab=e.target.closest(".tab");
+  if(tab){activeTab=tab.dataset.tab; renderTabs(); renderView(); window.scrollTo({top:0}); return;}
+  const fb=e.target.closest("button[data-act=figsvg],button[data-act=figpng]");
+  if(fb){downloadFigure(fb.dataset.act==="figsvg"?"svg":"png"); return;}
+  const info=e.target.closest("button[data-act=info]");
+  if(info){openInfo(info.dataset.c); return;}
+  if(e.target.closest("[data-close]")||e.target.id==="modalBg"){closeInfo(); return;}
+  const dm=e.target.closest("button[data-act=dim]");
+  if(dm){const d=D_(dm.dataset.k), v=+dm.dataset.v; d.score=d.score===v?null:v; save(); renderTabs(); renderView(); return;}
+  const b=e.target.closest("button[data-act=theory]");
+  if(b){
+    const n=+b.dataset.n, v=+b.dataset.v;
+    if(b.dataset.kind==="set"){const s=S(n); s.theory=s.theory===v?null:v; if(s.theory!==null) s.present=true;}
+    else {const x=B(n,b.dataset.c); x.theory=x.theory===v?null:v; if(x.theory!==null) x.present=true;}
+    save(); rerenderRow(n); return;
+  }
+});
+document.addEventListener("change",e=>{
+  const el=e.target;
+  if(el.dataset.act==="set"){const s=S(+el.dataset.n); s.present=el.checked; if(!el.checked) s.theory=null; save(); rerenderRow(+el.dataset.n);}
+  else if(el.dataset.act==="bct"){const n=+el.dataset.n,x=B(n,el.dataset.c); x.present=el.checked; if(!el.checked) x.theory=null; if(el.checked) S(n).present=true; save(); rerenderRow(n);}
+  else if(el.id==="onlyScored"){applyFilter();}
+});
+document.addEventListener("input",e=>{
+  const el=e.target;
+  if(el.dataset.act==="note"){S(+el.dataset.n).note=el.value; save();}
+  else if(el.dataset.act==="dimnote"){D_(el.dataset.k).note=el.value; save();}
+  else if(el.dataset.meta){state.meta[el.dataset.meta]=el.value; save();}
+  else if(el.id==="search"){applyFilter();}
+});
+function rerenderRow(n){
+  const row=document.querySelector(`.set-row[data-set="${n}"]`);
+  if(row){const tmp=document.createElement("div"); tmp.innerHTML=renderSetRow(setByN(n)); row.replaceWith(tmp.firstElementChild); applyFilter();}
+  renderTabs();
+}
+function openInfo(c){
+  const d=DEFS[c]; if(!d) return;
+  document.getElementById("mCode").textContent="BCTTv1 · "+c;
+  document.getElementById("mTitle").textContent=d.label;
+  let h=`<h4>Definitie</h4><p>${esc(d.def)}</p>`;
+  if(d.note) h+=`<h4>Note</h4><p>${esc(d.note)}</p>`;
+  if(d.ex) h+=`<h4>Voorbeeld(en)</h4><p>${esc(d.ex)}</p>`;
+  h+=`<div class="modal-sets">Valt onder BCT-set: ${codeUse[c].map(n=>n+". "+esc(setByN(n).name)).join(" · ")}</div>`;
+  h+=`<div class="src">Bron: BCT Taxonomy v1 (Michie et al., 2013).</div>`;
+  document.getElementById("mBody").innerHTML=h;
+  document.getElementById("modalBg").classList.add("open");
+  document.querySelector(".modal-x").focus();
+}
+function closeInfo(){document.getElementById("modalBg").classList.remove("open");}
+document.addEventListener("keydown",e=>{if(e.key==="Escape") closeInfo();});
+function fillMeta(){document.querySelectorAll("[data-meta]").forEach(i=>i.value=state.meta[i.dataset.meta]||"");}
+
+document.getElementById("btnPdf").onclick=()=>{buildReport(); toast("Kies in het afdrukvenster ‘Opslaan als PDF’"); setTimeout(()=>window.print(),300);};
+window.addEventListener("beforeprint",buildReport);
+document.getElementById("btnCsv").onclick=()=>download(fname("csv"),toCsv(),"text/csv;charset=utf-8");
+document.getElementById("btnJson").onclick=()=>download(fname("json"),JSON.stringify({instrument:"BCT-sets v4 / BCTTv1",exported:new Date().toISOString(),...state},null,2),"application/json");
+document.getElementById("btnImport").onclick=()=>document.getElementById("fileIn").click();
+document.getElementById("fileIn").onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{try{const p=JSON.parse(r.result); state={meta:p.meta||{},sets:p.sets||{},bcts:p.bcts||{},session:p.session||{}}; save(); fillMeta(); renderTabs(); renderView(); toast("Sessie geladen");}catch(err){toast("Ongeldig JSON-bestand");}};
+  r.readAsText(f); e.target.value="";
+};
+document.getElementById("btnReset").onclick=()=>{
+  if(!confirm("Nieuwe sessie starten? Niet-geëxporteerde scores van de huidige sessie gaan verloren.")) return;
+  state=blank(); save(); fillMeta(); activeTab="mot"; renderTabs(); renderView();
+};
+
+function setNavH(){document.documentElement.style.setProperty('--navh',document.querySelector('nav.tabs').offsetHeight+'px');}
+window.addEventListener('resize',setNavH);
+load(); fillMeta(); renderTabs(); renderView(); setNavH();
+</script>
+</body>
+</html>
